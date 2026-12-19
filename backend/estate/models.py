@@ -181,9 +181,11 @@ class Property(models.Model):
     )
 
     region = models.ForeignKey(
-        Region, on_delete=models.PROTECT,
-        related_name="properties",
-        blank=True, null=True
+        Region,
+        on_delete=models.CASCADE,
+        related_name="cities",
+        blank=True,
+        null=True
     )
 
     city = models.ForeignKey(
@@ -246,16 +248,17 @@ class Property(models.Model):
                 )
 
         if self.city_id:
-            if self.region_id:
-                if self.city.region_id != self.region_id:
-                    raise ValidationError(
-                        {"city": "City must belong to the selected region."}
-                    )
-            elif self.city.region.state_id != self.state_id:
-                raise ValidationError(
-                    {"city": "City must belong to the selected state."}
-                )
+            city_region = self.city.region
 
+        if city_region:
+            if city_region.state_id != self.state_id:
+                 raise ValidationError(
+                   {"city": "City must belong to the selected state."}
+            )
+         elif self.city.state_id != self.state_id:
+            raise ValidationError(
+                 {"city": "City must belong to the selected state."}
+         )
         if self.local_government_id and self.city_id:
             if self.local_government.city_id != self.city_id:
                 raise ValidationError(
