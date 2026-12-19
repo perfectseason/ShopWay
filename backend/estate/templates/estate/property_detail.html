@@ -1,0 +1,73 @@
+
+{% if anonymous_visitor %}
+<div id="registerPopup" class="register-popup">
+    <div class="popup-content">
+        <button onclick="closePopup()">×</button>
+
+        <h3>Enjoying our properties?</h3>
+
+        <p>
+            Create a free account to enjoy a better
+            property browsing experience.
+        </p>
+
+        <a href="{% url 'estate:register_visitor' %}">
+            Create Free Account
+        </a>
+
+        <a href="{% url 'estate:login' %}">
+            Login
+        </a>
+    </div>
+</div>
+
+<script>
+function closePopup() {
+    document.getElementById("registerPopup").style.display = "none";
+}
+</script>
+{% endif %}
+
+
+
+
+
+<!-- 
+10. Copy property address
+Inside property_detail.html:
+
+
+
+<div class="property-address">
+    <h3>Property Location</h3>
+
+    <p id="propertyAddress">
+        {{ copy_address }}
+    </p>
+
+    <button onclick="copyPropertyAddress()">
+        Copy Address
+    </button>
+
+    <span id="copyMessage"></span>
+</div>
+
+<script>
+function copyPropertyAddress() {
+    const address = document.getElementById(
+        "propertyAddress"
+    ).innerText;
+
+    navigator.clipboard.writeText(address)
+        .then(() => {
+            document.getElementById(
+                "copyMessage"
+            ).innerText = "Address copied successfully!";
+        })
+        .catch(() => {
+            document.getElementById(
+                "copyMessage"
+            ).innerText = "Unable to copy address.";
+        });
+}
+</script> -->
