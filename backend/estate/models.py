@@ -246,54 +246,53 @@ class Property(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    
     class Meta:
         ordering = ["-created_at"]
+
         indexes = [
             models.Index(fields=["country", "state"]),
             models.Index(fields=["city", "status"]),
             models.Index(fields=["is_published", "created_at"]),
         ]
 
-    
-        def clean(self):
-            super().clean()
+    def clean(self):
+        super().clean()
 
-            # Validate state and country
-            if self.state_id and self.country_id:
-                if self.state.country_id != self.country_id:
-                    raise ValidationError({
-                        "state": "State must belong to the selected country."
-                    })
+        if self.state_id and self.country_id:
+            if self.state.country_id != self.country_id:
+                raise ValidationError({
+                    "state": "State must belong to the selected country."
+                })
 
-            # Validate region and state
-            if self.region_id and self.state_id:
-                if self.region.state_id != self.state_id:
-                    raise ValidationError({
-                        "region": "Region must belong to the selected state."
-                    })
+        if self.region_id and self.state_id:
+            if self.region.state_id != self.state_id:
+                raise ValidationError({
+                    "region": "Region must belong to the selected state."
+                })
 
-            # Validate city and state
-            if self.city_id and self.state_id:
-                if self.city.state_id != self.state_id:
-                    raise ValidationError({
-                        "city": "City must belong to the selected state."
-                    })
+        if self.city_id and self.state_id:
+            if self.city.state_id != self.state_id:
+                raise ValidationError({
+                    "city": "City must belong to the selected state."
+                })
 
-            # Validate city and region
-            if self.city_id and self.region_id:
-                if self.city.region_id != self.region_id:
-                    raise ValidationError({
-                        "city": "City must belong to the selected region."
-                    })
+        if self.city_id and self.region_id:
+            if self.city.region_id != self.region_id:
+                raise ValidationError({
+                    "city": "City must belong to the selected region."
+                })
 
-            # Validate local government and city
-            if self.local_government_id and self.city_id:
-                if self.local_government.city_id != self.city_id:
-                    raise ValidationError({
-                        "local_government": (
-                            "Local government must belong to the selected city."
-                        )
-                    })
+        if self.local_government_id and self.city_id:
+            if self.local_government.city_id != self.city_id:
+                raise ValidationError({
+                    "local_government": (
+                        "Local government must belong to the selected city."
+                    )
+                })
+
+    def __str__(self):
+        return self.title
 
 
     @property

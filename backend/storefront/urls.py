@@ -22,7 +22,8 @@ from django.conf.urls.static import static
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('market/', include('market.urls')),
-    path("", include("estate.urls")),
+    path("estate/ ", include("estate.urls")),
+    path("tags/", include("tags.urls")),
 ]
 
 if settings.DEBUG:

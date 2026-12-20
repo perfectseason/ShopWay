@@ -59,7 +59,7 @@ INSTALLED_APPS = [
     'chatbot',
     'market',
     'estate',
-    # 'api',
+    'tags'
     # 'core',
     # 'likes'
 ]
@@ -203,7 +203,7 @@ ADMINS = [
 CELERY_BROKER_URL = 'redis://localhost:6379/1'
 CELERY_BEAT_SCHEDULE = {
     'notify_customers': {
-        'task': 'store.tasks.notify_ccustomers',
+        'task': 'store.tasks.notify_customers',
         'schedule': crontab(minute='*/15'),
         'args': ['Hello World'],
         'kwargs': {}
