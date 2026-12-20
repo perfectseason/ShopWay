@@ -59,8 +59,8 @@ INSTALLED_APPS = [
     'chatbot',
     'market',
     'estate',
-    'tags'
-    # 'core',
+    'tags',
+    'core',
     # 'likes'
 ]
 

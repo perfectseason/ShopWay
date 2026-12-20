@@ -8,18 +8,18 @@ class TaggedItemManager(models.Manager):
     pass
 
 
-class Tag(models.Model):
+class tag(models.Model):
     label = models.CharField(max_length=255, unique=True)
 
     def __str__(self):
-        return self.label
+        return str(self.label)
 
 
 class TaggedItem(models.Model):
     objects = TaggedItemManager()
 
     tag = models.ForeignKey(
-        Tag,
+        tag,
         on_delete=models.CASCADE,
         related_name="tagged_items"
     )
@@ -45,4 +45,4 @@ class TaggedItem(models.Model):
         ]
 
     def __str__(self):
-        return f"{self.tag.label} - {self.content_object}"
+        return f"{self.tag.label} - {self.content_object}"  # pylint: disable=no-member
