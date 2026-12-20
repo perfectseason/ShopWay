@@ -49,19 +49,41 @@ class Region(models.Model):
         return self.name
 
 
+
 class City(models.Model):
     region = models.ForeignKey(
-        Region, on_delete=models.CASCADE,
+        Region,
+        on_delete=models.PROTECT,
+        related_name="cities",
+        blank=True,
+        null=True
+    )
+
+    # Direct state relationship supports cities without regions.
+    state = models.ForeignKey(
+        State,
+        on_delete=models.PROTECT,
         related_name="cities"
     )
+
     name = models.CharField(max_length=100)
 
     class Meta:
-        unique_together = ("region", "name")
+        unique_together = ("state", "region", "name")
         ordering = ["name"]
+
+    def clean(self):
+        super().clean()
+
+        if self.region_id and self.state_id:
+            if self.region.state_id != self.state_id:
+                raise ValidationError(
+                    "The selected region does not belong to this state."
+                )
 
     def __str__(self):
         return self.name
+
 
 
 class LocalGovernment(models.Model):
@@ -181,11 +203,11 @@ class Property(models.Model):
     )
 
     region = models.ForeignKey(
-        Region,
-        on_delete=models.CASCADE,
-        related_name="cities",
-        blank=True,
-        null=True
+    Region,
+    on_delete=models.PROTECT,
+    related_name="properties",
+    blank=True,
+    null=True
     )
 
     city = models.ForeignKey(
@@ -232,41 +254,47 @@ class Property(models.Model):
             models.Index(fields=["is_published", "created_at"]),
         ]
 
-    def clean(self):
-        super().clean()
+    
+        def clean(self):
+            super().clean()
 
-        if self.state_id and self.country_id:
-            if self.state.country_id != self.country_id:
-                raise ValidationError(
-                    {"state": "State must belong to the selected country."}
-                )
+            # Validate state and country
+            if self.state_id and self.country_id:
+                if self.state.country_id != self.country_id:
+                    raise ValidationError({
+                        "state": "State must belong to the selected country."
+                    })
 
-        if self.region_id and self.state_id:
-            if self.region.state_id != self.state_id:
-                raise ValidationError(
-                    {"region": "Region must belong to the selected state."}
-                )
+            # Validate region and state
+            if self.region_id and self.state_id:
+                if self.region.state_id != self.state_id:
+                    raise ValidationError({
+                        "region": "Region must belong to the selected state."
+                    })
 
-        if self.city_id:
-            city_region = self.city.region
+            # Validate city and state
+            if self.city_id and self.state_id:
+                if self.city.state_id != self.state_id:
+                    raise ValidationError({
+                        "city": "City must belong to the selected state."
+                    })
 
-        if city_region:
-            if city_region.state_id != self.state_id:
-                 raise ValidationError(
-                   {"city": "City must belong to the selected state."}
-            )
-         elif self.city.state_id != self.state_id:
-            raise ValidationError(
-                 {"city": "City must belong to the selected state."}
-         )
-        if self.local_government_id and self.city_id:
-            if self.local_government.city_id != self.city_id:
-                raise ValidationError(
-                    {"local_government": "Local government must belong to the selected city."}
-                )
+            # Validate city and region
+            if self.city_id and self.region_id:
+                if self.city.region_id != self.region_id:
+                    raise ValidationError({
+                        "city": "City must belong to the selected region."
+                    })
 
-    def __str__(self):
-        return self.title
+            # Validate local government and city
+            if self.local_government_id and self.city_id:
+                if self.local_government.city_id != self.city_id:
+                    raise ValidationError({
+                        "local_government": (
+                            "Local government must belong to the selected city."
+                        )
+                    })
+
 
     @property
     def full_address(self):
